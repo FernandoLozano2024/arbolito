@@ -113,6 +113,7 @@
       <p class="error" role="alert"></p>
       <button class="listo">Listo</button></form></dialog>`);
     const f = d.querySelector("form"), img = d.querySelector("img"), quitar = d.querySelector(".suave"), aviso = d.querySelector(".error");
+    if (esFinal(m)) { d.classList.add("grande"); d.querySelector("textarea").rows = 18; }
     d.querySelector("h2").textContent = "Esfera del " + Number(m.fecha.slice(8));
     const ya = respuestas[m.fecha], su = d.querySelector(".suRespuesta");
     if (ya) { su.hidden = false; su.textContent = "💌 Te respondieron:\n" + ya.texto; }

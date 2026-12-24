@@ -516,7 +516,9 @@ async function traerRespuestas() {
     const fecha = a.name.slice(10, 20);
     if (respuestas[fecha]?.sha === a.sha) return;
     const r = await pedir(a.name + "?t=" + Date.now());
-    respuestas[fecha] = { sha: r.sha, texto: new TextDecoder().decode(await cripto.abrir(deGitHub(r.content))) };
+    try {
+      respuestas[fecha] = { sha: r.sha, texto: new TextDecoder().decode(await cripto.abrir(deGitHub(r.content))) };
+    } catch { /* un archivo dañado no debe impedir que se vean los demás */ }
   }));
 }
 async function enviarRespuesta(fecha, texto) {

@@ -8,7 +8,7 @@
 
   async function traerUltimo() {
     const r = await pedir("cartas.bin?t=" + Date.now(), {}, true);
-    await abrirDatos(deBase64(r.content));
+    await abrirDatos(deGitHub(r.content));
     sha = r.sha;
     await traerRespuestas();
     pintarTodo();

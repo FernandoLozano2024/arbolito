@@ -433,6 +433,8 @@ const aBase64 = bytes => {
   return btoa(s);
 };
 const deBase64 = b => Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0));
+// Los archivos se guardan como texto base64: GitHub altera los binarios chicos que confunde con texto
+const deGitHub = contenido => deBase64(atob(contenido.replace(/\s/g, "")));
 // Leer funciona siempre, aunque la llave ya haya vencido; guardar sí necesita una llave vigente
 async function pedir(ruta, opciones = {}, estricto = false) {
   let r;
@@ -453,7 +455,7 @@ async function pedir(ruta, opciones = {}, estricto = false) {
   throw Object.assign(new Error(textos[r.status] || "No se pudo guardar. Intenta otra vez."), { status: r.status });
 }
 const guardarArchivo = async (nombre, bytes, sha, message) => pedir(nombre, {
-  method: "PUT", body: JSON.stringify({ message, sha, author: AUTOR, committer: AUTOR, content: aBase64(await cripto.cifrar(bytes)) }),
+  method: "PUT", body: JSON.stringify({ message, sha, author: AUTOR, committer: AUTOR, content: btoa(aBase64(await cripto.cifrar(bytes))) }),
 });
 
 const respuestas = {};                       // fecha -> { texto, sha }
@@ -464,7 +466,7 @@ async function traerRespuestas() {
     const fecha = a.name.slice(10, 20);
     if (respuestas[fecha]?.sha === a.sha) return;
     const r = await pedir(a.name + "?t=" + Date.now());
-    respuestas[fecha] = { sha: r.sha, texto: new TextDecoder().decode(await cripto.abrir(deBase64(r.content))) };
+    respuestas[fecha] = { sha: r.sha, texto: new TextDecoder().decode(await cripto.abrir(deGitHub(r.content))) };
   }));
 }
 async function enviarRespuesta(fecha, texto) {
@@ -480,7 +482,7 @@ async function actualizar() {
   try {
     const r = await pedir("cartas.bin?t=" + Date.now());
     if (window.alTocarEsfera) return;
-    await abrirDatos(deBase64(r.content));
+    await abrirDatos(deGitHub(r.content));
     await traerRespuestas();
     pintarTodo();
   } catch { /* se queda con lo que ya cargó */ }
@@ -496,7 +498,7 @@ async function cargar() {
   try {
     const r = await fetch("cartas.bin?v=" + Date.now());
     if (!r.ok) throw new Error(r.status);
-    bytes = await r.arrayBuffer();
+    bytes = deBase64(await r.text());
   } catch { return avisar("No se pudieron cargar las cartitas. Revisa tu internet y vuelve a abrir el link."); }
   try {
     await cripto.usar(clave);
@@ -692,7 +694,7 @@ async function ponerFoto(img, nombre) {
   try {
     if (!fotosNuevas[nombre]) {
       const r = await fetch(nombre);
-      const bytes = r.ok ? await r.arrayBuffer() : deBase64((await pedir(nombre)).content);
+      const bytes = r.ok ? deBase64(await r.text()) : deGitHub((await pedir(nombre)).content);
       fotosNuevas[nombre] = URL.createObjectURL(new Blob([await cripto.abrir(bytes)], { type: "image/jpeg" }));
     }
     if (img.dataset.nombre === nombre) { img.src = fotosNuevas[nombre]; img.hidden = false; }

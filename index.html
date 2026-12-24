@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1a2e">
+<meta name="robots" content="noindex">
+<title>Feliz Navidad</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html { background: #0b1a2e; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { color: #fbf3e2; font-family: Lora, Georgia, serif; background: #0b1a2e; }
+  .mundo {
+    --suelo: 18vh;
+    position: relative; z-index: 0; overflow: hidden; width: 100%;
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .cielo {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    background: linear-gradient(#0b1a2e, #17304a 60%, #34506a);
+  }
+  .cielo::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--suelo);
+    background: linear-gradient(#dfe9f0, #b9cbd9);
+  }
+  .banda { pointer-events: none; }
+  .luna {
+    position: absolute; right: 8%; top: max(17%, 145px); width: clamp(62px, 8vw, 110px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 68% 62%, #e2d5ac 0 9%, transparent 10%), radial-gradient(circle at 34% 40%, #e8dcb6 0 13%, transparent 14%), #fbf1cf;
+    box-shadow: 0 0 50px 12px rgba(251, 241, 207, .35);
+  }
+  #estrellas { position: absolute; width: 100%; height: 70%; }
+  .trineo { position: absolute; left: 6%; top: max(18%, 150px); width: clamp(165px, 23vw, 330px); overflow: visible; animation: volar 7s ease-in-out infinite alternate; }
+  @keyframes volar { from { transform: translate(0, 5px) rotate(-7deg); } to { transform: translate(16px, -6px) rotate(-4deg); } }
+  #bosque { position: absolute; left: 0; bottom: calc(var(--suelo) - 3px); width: 100%; height: 120px; }
+  #guirnalda { position: absolute; top: 0; left: 50%; width: 2400px; height: 60px; margin-left: -1200px; pointer-events: none; }
+  #alrededor { position: absolute; left: -100%; top: 0; width: 300%; height: 100%; overflow: visible; pointer-events: none; }
+  #regalosMovil { display: none; }
+  .humo { animation: subir 5s ease-in-out infinite alternate; }
+  @keyframes subir { to { transform: translate(8px, -14px); } }
+
+  header { text-align: center; padding: 52px 20px 0; position: relative; z-index: 2; }
+  h1 { font: 400 clamp(2.5rem, 8vw, 4rem)/1.1 "Great Vibes", cursive; text-wrap: balance; }
+  header p { margin-top: 6px; font-size: 1rem; color: #cfdae4; text-wrap: balance; }
+
+  .escena {
+    position: relative; --u: 3.6px; /* 1% del ancho, lo calcula el script */
+    width: min(100vw, 700px, max(340px, calc((100vh - 160px) * .79)));
+    aspect-ratio: 600 / 760;
+    margin-top: auto;
+  }
+  .escena::before { /* resplandor detrás del árbol */
+    content: ""; position: absolute; inset: 0 -10% 10%;
+    background: radial-gradient(closest-side, rgba(255, 205, 120, .26), transparent);
+  }
+  #arbol, #adornos { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .foco { animation: titilar 3s ease-in-out infinite; }
+  @keyframes titilar { 50% { opacity: .25; } }
+  .estrella {
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    transform-origin: 300px 72px; animation: brillar 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 14px #ffd766);
+  }
+  @keyframes brillar { 50% { transform: scale(1.09); } }
+
+  .esfera {
+    position: absolute; width: calc(var(--u) * 12.6); height: calc(var(--u) * 12.6);
+    margin: calc(var(--u) * -6.3) 0 0 calc(var(--u) * -6.3); padding: 0; border: 0; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: inherit; color: var(--tinta); cursor: pointer; touch-action: manipulation;
+    background: radial-gradient(circle at 32% 26%, #fff 0 3%, var(--claro) 16%, var(--base) 52%, var(--oscuro) 100%);
+    box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 2.4) rgba(0, 0, 0, .5);
+    transform-origin: 50% -14%; transition: filter .2s;
+    animation: mecer 5s ease-in-out infinite alternate;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .esfera::before { /* casquillo dorado */
+    content: ""; position: absolute; top: calc(var(--u) * -1.5); width: calc(var(--u) * 3.4); height: calc(var(--u) * 2.1);
+    border-radius: calc(var(--u) * .7) calc(var(--u) * .7) calc(var(--u) * .2) calc(var(--u) * .2);
+    background: linear-gradient(90deg, #a87420, #ffe9a6, #a87420);
+  }
+  @keyframes mecer { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @media (hover: hover) { .esfera:hover { filter: brightness(1.15); } }
+  .esfera:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .esfera b { font-size: calc(var(--u) * 5.3); line-height: 1; font-weight: 600; }
+  .esfera small { font-size: calc(var(--u) * 2.7); line-height: 1.2; font-weight: 600; }
+  .roja   { --claro: #f0685f; --base: #b81f2b; --oscuro: #5f0913; --tinta: #fff; }
+  .dorada { --claro: #ffeaa8; --base: #dfa93b; --oscuro: #85561a; --tinta: #3d2206; }
+  .perla  { --claro: #ffffff; --base: #ece3d4; --oscuro: #9c8f80; --tinta: #7a1420; }
+  .verde  { --claro: #7cc795; --base: #1f7a4a; --oscuro: #0b3a22; --tinta: #fff; }
+  .azul   { --claro: #8cc0ee; --base: #2b68a6; --oscuro: #10305a; --tinta: #fff; }
+  .cerrada { filter: saturate(.45) brightness(.72); }
+
+  #nieve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
+  dialog {
+    margin: auto; width: min(92vw, 460px); max-height: 86vh; overflow: auto;
+    padding: 34px 28px 26px; border: 0; border-radius: 6px;
+    text-align: center; color: #43261f; background: #fdf6e8;
+    box-shadow: 0 0 0 8px #b81f2b, 0 0 0 10px #e8c16a, 0 24px 70px rgba(0, 0, 0, .6);
+  }
+  dialog[open] { animation: abrir .45s cubic-bezier(.2, .9, .3, 1); }
+  @keyframes abrir { from { transform: translateY(30px) scale(.92); } }
+  dialog::backdrop { background: rgba(5, 13, 25, .72); }
+  dialog h2 { font: 400 2.7rem/1.15 "Great Vibes", cursive; color: #a81a27; }
+  dialog p { margin: 16px 0 24px; font-size: 1.1rem; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+  dialog .firma { margin: -8px 0 24px; font: 400 1.9rem/1.2 "Great Vibes", cursive; color: #a81a27; }
+  dialog h2:focus { outline: none; }
+  .responder { margin-bottom: 12px; padding-top: 18px; border-top: 2px dashed #e0c79b; }
+  .responder[hidden] { display: none; }
+  .responder label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .responder textarea {
+    display: block; width: 100%; padding: 10px; font: 400 1rem/1.5 Lora, Georgia, serif; resize: vertical;
+    color: #43261f; background: #fff; border: 1px solid #b99a7c; border-radius: 6px;
+  }
+  .responder button { width: 100%; margin-top: 10px; background: #a81a27; }
+  .responder button:hover { background: #8a121e; }
+  .cerrada::after {
+    content: "🔒"; position: absolute; right: calc(var(--u) * -1); bottom: calc(var(--u) * -1); font-size: calc(var(--u) * 4.2); line-height: 1;
+  }
+  dialog .firma:empty { display: none; }
+  dialog img { display: block; max-width: 100%; max-height: 46vh; margin: 18px auto 0; border-radius: 4px; }
+  dialog img[hidden] { display: none; }
+  dialog button {
+    font: 600 1rem Lora, Georgia, serif; color: #fff; background: #1f5a3c;
+    border: 0; border-radius: 6px; padding: 12px 28px; cursor: pointer;
+  }
+  dialog button:hover { background: #17472f; }
+  dialog button:focus-visible { outline: 3px solid #e0a93b; outline-offset: 2px; }
+
+  /* Celular parado: cada cosa en su lugar, sin encimarse */
+  @media (max-width: 700px) and (orientation: portrait) {
+    .mundo { --suelo: 35vw; }
+    header { padding: 50px 16px 0; }
+    h1 { font-size: 2.2rem; font-size: clamp(2rem, 10.4vw, 3.6rem); }
+    header p { font-size: 1rem; }
+    .banda { position: relative; width: 100%; height: 19vw; margin-top: 12px; flex: none; }
+    .trineo { left: 7%; top: 1vw; width: 46vw; }
+    .luna { right: 9%; top: 1vw; width: 15vw; }
+    .escena { width: 92vw; margin-bottom: 16vw; }
+    #bosque { height: 70px; }
+    #adornitos, #farol, #bastones, #regalos { display: none; }
+    #regalosMovil { display: inline; }
+    #casita { transform: translate(248px, 515px) scale(.5); }
+    #muneco { transform: translate(157px, 489px) scale(.5); }
+    dialog { padding: 28px 20px 22px; max-height: 84vh; }
+    dialog h2 { font-size: 2.4rem; }
+    dialog button { width: 100%; padding: 14px; }
+  }  /* Celular acostado: título a la izquierda y árbol a todo lo alto */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .escena { width: 79vh; width: calc(100svh * .79); }
+    header { position: absolute; left: 0; top: 0; width: calc(50vw - 60px); padding: 46px 10px 0 24px; }
+    h1 { font-size: 2.1rem; }
+    header p { font-size: .9rem; }
+    .trineo { display: none; }
+    .luna { top: 60px; }
+    #bosque { height: 70px; }
+  }
+
+  /* Modo edición */
+  .ed { text-align: left; }
+  .ed h2 { text-align: center; margin-bottom: 14px; }
+  .ed label { display: block; margin-bottom: 14px; font-weight: 600; font-size: .95rem; }
+  .ed input:not([type=checkbox]), .ed textarea, .ed select {
+    display: block; width: 100%; margin-top: 5px; padding: 10px; font: 400 1rem/1.5 Lora, Georgia, serif;
+    color: #43261f; background: #fff; border: 1px solid #b99a7c; border-radius: 6px;
+  }
+  .ed .check { font-weight: 400; }
+  .ed ol { padding-left: 22px; margin-bottom: 16px; line-height: 1.6; }
+  .ed a { color: #a81a27; font-weight: 600; }
+  .ed p.ayuda { margin: 0 0 12px; font-size: 1rem; line-height: 1.5; }
+  .ed p.error { margin: 0 0 12px; font-size: .95rem; line-height: 1.5; color: #a81a27; }
+  .ed p.error:empty { display: none; }
+  .ed img { margin: 0 auto 12px; }
+  .ed button { width: 100%; margin-top: 8px; }
+  .ed button[hidden] { display: none; }
+  .ed button.suave, .ed button.suave:hover { background: #e9dcc6; color: #43261f; }
+  .ed button:disabled, .barra button:disabled { opacity: .5; }
+  .barra {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 14px 14px; text-align: center;
+    color: #43261f; background: #fdf6e8; border-top: 4px solid #b81f2b;
+  }
+  .barra p { margin-bottom: 8px; font-size: .95rem; }
+  .barra div { display: flex; gap: 8px; max-width: 460px; margin: 0 auto; }
+  .barra button {
+    flex: 1; padding: 12px 6px; border: 0; border-radius: 6px; cursor: pointer;
+    font: 600 1rem Lora, Georgia, serif; color: #43261f; background: #e9dcc6;
+  }
+  .barra .principal { color: #fff; background: #1f5a3c; }
+  .editando .mundo { margin-bottom: 104px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="mundo">
+<div class="cielo" aria-hidden="true">
+  <svg id="estrellas"></svg>
+  <svg id="bosque" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1600 150"></svg>
+</div>
+<svg id="guirnalda" viewBox="0 0 2400 60" aria-hidden="true"></svg>
+<header>
+  <h1 id="titulo"></h1>
+  <p id="subtitulo"></p>
+</header>
+<div class="banda" aria-hidden="true">
+  <div class="luna"></div>
+  <svg class="trineo" viewBox="0 0 330 110" fill="#f7dfa6" stroke="#f7dfa6" stroke-linecap="round" stroke-linejoin="round">
+    <defs><g id="reno">
+      <ellipse cx="30" cy="42" rx="22" ry="10" stroke="none"/>
+      <path d="M44 40L56 20" stroke-width="9"/><path d="M57 19L68 24" stroke-width="8"/>
+      <path d="M54 14L48 2M51 8L43 6M58 14L62 1M60 7L68 4" stroke-width="2.4" fill="none"/>
+      <path d="M46 46L60 54L56 64M42 48L52 62M16 46L6 56L-4 58M14 44L10 62L0 68" stroke-width="3.6" fill="none"/>
+      <path d="M9 38L3 33" stroke-width="4"/>
+    </g></defs>
+    <use href="#reno" x="250" y="2"/><use href="#reno" x="168" y="16"/>
+    <path d="M100 66L190 50L275 36" fill="none" stroke-width="1.6"/>
+    <path d="M18 48Q22 76 40 80H88Q106 78 106 56Q92 66 74 62Q50 60 44 44Q30 36 18 48z" stroke="none"/>
+    <path d="M14 94H100Q118 92 116 78M40 80V94M84 80V94" fill="none" stroke-width="3.6"/>
+    <circle cx="40" cy="36" r="16" stroke="none"/>
+    <path d="M62 62Q58 36 74 34Q90 36 88 62z" stroke="none"/><circle cx="76" cy="27" r="8.5" stroke="none"/>
+    <path d="M68 22Q72 8 60 12Q72 2 84 21z" stroke="none"/><circle cx="59" cy="13" r="3.4" stroke="none"/><path d="M82 44L100 52" stroke-width="6"/>
+  </svg>
+</div>
+
+<main class="escena" id="escena">
+  <canvas id="arbol" width="1200" height="1520" aria-hidden="true"></canvas>
+  <svg id="adornos" viewBox="0 0 600 760" aria-hidden="true">
+    <g id="focos"></g>
+    <path class="estrella" fill="#ffd766" stroke="#fff3c4" stroke-width="2" stroke-linejoin="round"
+      d="M300 30l11.2 26.6 28.8 2.4-21.9 18.8 6.7 28.1L300 90.8l-24.8 15.1 6.7-28.1L260 59l28.8-2.4z"/>
+    <g id="adornitos"></g>
+  </svg>
+  <!-- Escenario ancho: el árbol ocupa de x=0 a x=600 -->
+  <svg id="alrededor" viewBox="-600 0 1800 760" aria-hidden="true">
+    <defs>
+      <radialGradient id="luz"><stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bola" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eaf1f7"/><stop offset="1" stop-color="#a9bccd"/></radialGradient>
+    </defs>
+
+    <!-- Casita -->
+    <g id="casita">
+    <ellipse cx="-335" cy="664" rx="185" ry="16" fill="#8ea5b8" opacity=".6"/>
+    <circle class="humo" cx="-246" cy="392" r="11" fill="#dfe8f0" opacity=".5"/>
+    <circle class="humo" cx="-236" cy="368" r="15" fill="#dfe8f0" opacity=".35"/>
+    <path d="M-262 412h34v80h-34z" fill="#7c3a2c"/><rect x="-267" y="404" width="44" height="13" rx="6" fill="#f4f9fd"/>
+    <path d="M-460 530h250v132h-250z" fill="#8a4a32"/>
+    <path d="M-460 556h250M-460 582h250M-460 608h250M-460 634h250" stroke="#733b27" stroke-width="3"/>
+    <path d="M-460 532L-335 420L-210 532z" fill="#9c573b"/>
+    <path d="M-484 540L-335 408L-186 540" fill="none" stroke="#f4f9fd" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="-335" cy="490" r="17" fill="#ffd98a" stroke="#f4e6cf" stroke-width="5"/>
+    <g fill="#ffd98a" stroke="#f4e6cf" stroke-width="5"><path d="M-442 562h52v50h-52zM-280 562h52v50h-52z"/><path d="M-416 562v50M-442 587h52M-254 562v50M-280 587h52" stroke-width="3.5"/></g>
+    <circle cx="-416" cy="588" r="75" fill="url(#luz)" opacity=".45"/><circle cx="-254" cy="588" r="75" fill="url(#luz)" opacity=".45"/>
+    <path d="M-448 616h64M-286 616h64" stroke="#f4f9fd" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-360 662v-72a25 25 0 0 1 50 0v72z" fill="#1f5a3c" stroke="#f4e6cf" stroke-width="5"/>
+    <circle cx="-335" cy="598" r="12" fill="none" stroke="#58a06d" stroke-width="7"/><circle cx="-335" cy="611" r="4" fill="#d32f3c"/>
+    <circle cx="-318" cy="632" r="3" fill="#f0c969"/>
+    <g id="lucesCasa"></g>
+    </g>
+
+    <!-- Farol -->
+    <g id="farol">
+    <circle cx="930" cy="452" r="125" fill="url(#luz)" opacity=".7"/>
+    <ellipse cx="930" cy="692" rx="42" ry="8" fill="#8ea5b8" opacity=".6"/>
+    <path d="M925 486h10v200h-10zM914 676h32v14h-32zM910 480h40v8h-40z" fill="#1d2b39"/>
+    <path d="M914 480l-6-52h44l-6 52z" fill="#ffe3a0" stroke="#1d2b39" stroke-width="5"/>
+    <path d="M902 428l28-24 28 24z" fill="#1d2b39"/><path d="M902 427q28-26 56 0z" fill="#f4f9fd"/>
+    <path d="M930 510c-34-26-38 14 0 0 38 14 34-26 0 0l-14 30M930 510l14 30" fill="none" stroke="#c52a37" stroke-width="7" stroke-linecap="round"/>
+
+    </g>
+
+    <!-- Muñeco de nieve -->
+    <g id="muneco">
+    <ellipse cx="770" cy="722" rx="92" ry="13" fill="#8ea5b8" opacity=".6"/>
+    <path d="M722 588l-52-34m18 12l-4-22M818 588l50-40m-17 14l22 0" stroke="#5b3a22" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <circle cx="770" cy="662" r="62" fill="url(#bola)"/><circle cx="770" cy="582" r="48" fill="url(#bola)"/><circle cx="770" cy="512" r="37" fill="url(#bola)"/>
+    <path d="M794 546l22 54-20 6-18-56z" fill="#a81a27"/><path d="M734 536q36 22 72 0l4 14q-40 24-80 0z" fill="#c52a37"/>
+    <g fill="#22303c"><circle cx="757" cy="504" r="4.5"/><circle cx="783" cy="504" r="4.5"/><circle cx="770" cy="576" r="4.5"/><circle cx="770" cy="598" r="4.5"/><circle cx="770" cy="642" r="4.5"/>
+      <path d="M742 430h56v48h-56z"/><rect x="726" y="474" width="88" height="10" rx="5"/></g>
+    <path d="M742 460h56v14h-56z" fill="#c52a37"/>
+    <path d="M768 511l-34 9 34 5z" fill="#ee8434"/><path d="M757 527q14 10 27-2" fill="none" stroke="#22303c" stroke-width="3" stroke-linecap="round"/>
+
+    </g>
+
+    <g id="bastones"></g>
+    <g id="regalos"></g>
+    <g id="regalosMovil"></g>
+  </svg>
+</main>
+</div>
+
+<canvas id="nieve" aria-hidden="true"></canvas>
+
+<dialog id="carta" aria-labelledby="cartaTitulo">
+  <h2 id="cartaTitulo" tabindex="-1" autofocus></h2>
+  <img id="cartaFoto" alt="" hidden>
+  <p id="cartaTexto"></p>
+  <p id="cartaFirma" class="firma"></p>
+  <div id="responder" class="responder">
+    <label for="respuesta">Respóndeme aquí</label>
+    <textarea id="respuesta" rows="3" placeholder="Escribe lo que quieras decirme"></textarea>
+    <button type="button" id="enviar">Enviar por WhatsApp</button>
+  </div>
+  <form method="dialog"><button id="cartaBoton"></button></form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+// Los textos y las fotos están cifrados (AES-GCM). La clave viaja en el link,
+// después del #, y esa parte nunca se envía al servidor.
+let datos = {
+  TITULO: "Feliz Navidad", SUBTITULO: "Abriendo el arbolito…", PESTANA: "Feliz Navidad", BOTON: "Volver al arbolito", FIRMA: "",
+  ESPERAR_FECHA: false, TITULO_CERRADA: "Todavía no", TEXTO_CERRADA: "", WHATSAPP: "",
+  MENSAJES: ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"]
+    .map(fecha => ({ fecha, titulo: "", mensaje: "", color: "", foto: "" })),
+};
+let listo = false;
+const cripto = {
+  clave: null,
+  async usar(texto) {
+    const b = Uint8Array.from(atob(texto.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    this.clave = await crypto.subtle.importKey("raw", b, "AES-GCM", false, ["encrypt", "decrypt"]);
+  },
+  async cifrar(bytes) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, this.clave, bytes));
+    const todo = new Uint8Array(12 + c.length);
+    todo.set(iv); todo.set(c, 12);
+    return todo;
+  },
+  async abrir(datosCifrados) {
+    const b = new Uint8Array(datosCifrados);
+    return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, this.clave, b.slice(12)));
+  },
+};
+async function abrirDatos(bytes) {
+  datos = { ...datos, ...JSON.parse(new TextDecoder().decode(await cripto.abrir(bytes))) };
+  listo = true;
+  pintarTodo();
+}
+async function cargar() {
+  const avisar = t => { datos.SUBTITULO = t; pintarTodo(); };
+  const enLink = location.hash.slice(1);
+  const clave = /^[\w-]{43}$/.test(enLink) ? enLink : localStorage.getItem("arbolito-clave");
+  if (!clave) return avisar("Este arbolito es privado. Ábrelo con el link completo que te mandaron.");
+  let bytes;
+  try {
+    const r = await fetch("cartas.bin?v=" + Date.now());
+    if (!r.ok) throw new Error(r.status);
+    bytes = await r.arrayBuffer();
+  } catch { return avisar("No se pudieron cargar las cartitas. Revisa tu internet y vuelve a abrir el link."); }
+  try {
+    await cripto.usar(clave);
+    await abrirDatos(bytes);
+    localStorage.setItem("arbolito-clave", clave);
+  } catch { if (!listo) avisar("El link está incompleto. Pide que te lo manden otra vez."); }
+}
+addEventListener("hashchange", () => location.reload());
+// medida de las esferas según el tamaño del árbol
+const medirEscena = () => $("escena").style.setProperty("--u", $("escena").clientWidth / 100 + "px");
+medirEscena();
+addEventListener("resize", medirEscena);
+addEventListener("load", medirEscena);
+// ---------- Árbol (ramas y agujas dibujadas una por una) ----------
+(function dibujarArbol() {
+  let semilla = 24;
+  const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  const c = $("arbol").getContext("2d");
+  c.scale(2, 2);
+  c.lineCap = "round";
+
+  // sombra sobre la nieve
+  c.save();
+  c.translate(300, 728); c.scale(1, .13);
+  const s = c.createRadialGradient(0, 0, 20, 0, 0, 260);
+  s.addColorStop(0, "rgba(20,40,60,.55)"); s.addColorStop(1, "rgba(20,40,60,0)");
+  c.fillStyle = s; c.fillRect(-260, -260, 520, 520);
+  c.restore();
+
+  const tronco = c.createLinearGradient(275, 0, 325, 0);
+  tronco.addColorStop(0, "#2f1c10"); tronco.addColorStop(.45, "#6d472a"); tronco.addColorStop(1, "#27160c");
+  c.fillStyle = tronco; c.fillRect(278, 600, 44, 130);
+
+  const capas = 30;
+  for (let i = 0; i < capas; i++) {
+    const t = 1 - i / capas;                 // 1 abajo, 0 en la punta
+    const y = 85 + t * 545;
+    const ancho = 14 + 236 * Math.pow(t, .92) * (i % 3 ? .93 : 1.04);
+    const ramas = Math.round(10 + 32 * t);
+    for (let r = 0; r < ramas; r++) {
+      const u = Math.max(-1, Math.min(1, (r / (ramas - 1)) * 2 - 1 + (azar() - .5) * .08));
+      const x0 = 300 + u * ancho * .25, y0 = y - 18 - 30 * t;
+      const x1 = 300 + u * ancho * (.92 + azar() * .12);
+      const y1 = y + (1 - u * u) * (12 + 28 * t) + azar() * 12;
+      const ang = Math.atan2(y1 - y0, x1 - x0);
+      const pasos = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3.2);
+      for (let p = 0; p <= pasos; p++) {
+        const k = p / pasos;
+        const x = x0 + (x1 - x0) * k, yy = y0 + (y1 - y0) * k;
+        const luz = 9 + k * 22 + azar() * 7 - Math.abs(u) * 4;
+        c.strokeStyle = `hsl(${150 - k * 12} ${46 - k * 6}% ${luz}%)`;
+        c.lineWidth = 1.3;
+        const largo = (7 + 6 * t) * (1.15 - k * .5);
+        for (const lado of [-1, 1]) {
+          const a = ang + lado * (.55 + azar() * .4);
+          c.beginPath(); c.moveTo(x, yy);
+          c.lineTo(x + Math.cos(a) * largo, yy + Math.sin(a) * largo); c.stroke();
+        }
+      }
+      if (azar() < .4) {                     // nieve en las puntas
+        c.fillStyle = "rgba(240,247,252,.8)";
+        c.beginPath(); c.ellipse(x1, y1 - 2, 3 + azar() * 4, 1.6 + azar(), ang * .2, 0, 7); c.fill();
+      }
+    }
+  }
+})();
+
+// ---------- Foquitos ----------
+(function ponerFocos() {
+  const colores = ["#ffd98a", "#ff8b7d", "#fff4d6", "#8fd8ff", "#ffd98a"];
+  let html = "", n = 0;
+  for (const y of [165, 245, 350, 468, 590]) {
+    const w = 236 * Math.pow((y - 85) / 545, .92) * .9;
+    const total = Math.round(4 + w / 17);
+    for (let i = 0; i < total; i++) {
+      const u = i / (total - 1) * 2 - 1;
+      const x = 300 + u * w, yy = y + (1 - u * u) * w * .16 - u * w * .07;
+      const col = colores[n % colores.length];
+      html += `<g class="foco" style="animation-delay:${-(n * .73 % 3).toFixed(2)}s">
+        <circle cx="${x}" cy="${yy}" r="9" fill="${col}" opacity=".28"/><circle cx="${x}" cy="${yy}" r="3.4" fill="${col}"/></g>`;
+      n++;
+    }
+  }
+  $("focos").innerHTML = html;
+})();
+
+// ---------- Decoración ----------
+(function decorar() {
+  const luces = ["#ff6f61", "#ffd66b", "#7fd694", "#8fd8ff"];
+  const R = "#b81f2b", V = "#1f6a45", D = "#e3b04b", P = "#f6ecda", A = "#2f5d8c";
+
+  // regalo: x izquierda, y del piso, ancho, alto, papel, listón, dibujo del papel
+  const regalo = (x, y, w, h, papel, liston, dibujo) => {
+    const cx = x + w / 2, a = Math.max(8, w * .13), top = y - h, tapa = Math.min(17, h * .26);
+    let d = "";
+    if (dibujo === "puntos") for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++)
+      d += `<circle cx="${x + w * (.12 + i * .25)}" cy="${top + tapa + (h - tapa) * (.22 + j * .3)}" r="3"/>`;
+    if (dibujo === "rayas") for (let i = 0; i < 5; i++)
+      d += `<rect x="${x + w * (.05 + i * .2)}" y="${top}" width="${w * .07}" height="${h}"/>`;
+    return `<ellipse cx="${cx}" cy="${y}" rx="${w * .62}" ry="6" fill="#7d95a9" opacity=".55"/>
+      <rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${papel}"/><g fill="${liston}" opacity=".5">${d}</g>
+      <rect x="${x + w * .82}" y="${top}" width="${w * .18}" height="${h}" fill="#000" opacity=".12"/>
+      <rect x="${x - 5}" y="${top - 2}" width="${w + 10}" height="${tapa}" rx="2" fill="${papel}"/>
+      <rect x="${x - 5}" y="${top - 2}" width="${w + 10}" height="${tapa}" rx="2" fill="#fff" opacity=".16"/>
+      <rect x="${cx - a / 2}" y="${top - 2}" width="${a}" height="${h + 2}" fill="${liston}"/>
+      <path d="M${cx} ${top - 2}c-34-30-42 2 0 0 42 2 34-30 0 0z" fill="none" stroke="${liston}" stroke-width="6"/>`;
+  };
+  $("regalos").innerHTML = [
+    // atrás
+    [92, 716, 74, 78, V, D, "puntos"], [212, 712, 66, 92, P, R, "rayas"], [330, 712, 72, 86, A, P, "puntos"], [446, 716, 70, 72, R, P, "rayas"],
+    // adelante
+    [30, 742, 72, 50, D, R], [130, 748, 92, 62, R, D, "puntos"], [246, 752, 78, 46, V, P, "rayas"],
+    [346, 750, 98, 54, P, V, "puntos"], [466, 746, 78, 58, D, V, "rayas"], [552, 752, 40, 36, R, P],
+    // a los lados
+    [-150, 716, 80, 74, R, P, "rayas"], [-60, 722, 58, 48, A, D, "puntos"], [-112, 746, 88, 46, P, R, "puntos"],
+    [620, 734, 62, 56, V, D, "puntos"], [872, 744, 66, 46, D, R], [972, 720, 86, 78, R, D, "puntos"], [1040, 744, 72, 48, V, P, "rayas"],
+    [-176, 750, 46, 34, D, V], [-14, 752, 38, 32, V, D], [686, 752, 52, 36, A, P, "puntos"], [822, 752, 42, 34, P, R, "rayas"], [946, 754, 64, 32, D, A],
+  ].map(r => regalo(...r)).join("");
+
+  $("regalosMovil").innerHTML = [
+    [150, 744, 48, 42, A, D, "rayas"], [426, 744, 52, 46, D, R, "puntos"], [482, 742, 34, 28, R, P],
+    [205, 752, 68, 72, R, D, "puntos"], [348, 750, 72, 80, V, D, "rayas"],
+    [174, 808, 76, 48, P, V, "puntos"], [268, 814, 88, 56, D, R], [376, 808, 82, 52, A, P, "puntos"],
+    [178, 846, 46, 28, R, P], [238, 850, 54, 34, V, D, "rayas"], [318, 852, 58, 36, P, R, "rayas"], [400, 848, 50, 32, D, V],
+  ].map(r => regalo(...r)).join("");
+
+  // bastones de caramelo
+  const baston = (x, y, e, giro = 0) => {
+    const d = "M0 0V-62a17 17 0 0 1 34 0v8";
+    return `<g transform="translate(${x} ${y}) rotate(${giro}) scale(${e})" fill="none" stroke-linecap="round">
+      <path d="${d}" stroke="#fffaf0" stroke-width="12"/><path d="${d}" stroke="#d32f3c" stroke-width="12" stroke-dasharray="9 11" stroke-linecap="butt"/></g>`;
+  };
+  $("bastones").innerHTML = baston(-190, 706, 1.05, -6) + baston(-520, 706, 1.05) + baston(-480, 726, .85, 8)
+    + baston(655, 700, 1.1, -8) + baston(1090, 690, 1.15, 6) + baston(66, 712, .9, -12) + baston(530, 712, .9, 10);
+
+  // adornitos del árbol
+  const mono = (x, y) => `<g transform="translate(${x} ${y})" fill="#c52a37"><path d="M0 0c-22-20-28 14 0 0 28 14 22-20 0 0z" stroke="#c52a37" stroke-width="4"/><path d="M-1 0l-9 20 7-2 3-14 3 14 7 2-9-20z"/><circle r="4.5" fill="#e2505b"/></g>`;
+  const bolita = (x, y, col) => `<circle cx="${x}" cy="${y}" r="10" fill="${col}"/><circle cx="${x - 3}" cy="${y - 4}" r="3" fill="#fff" opacity=".75"/>`;
+  $("adornitos").innerHTML = mono(300, 352) + mono(232, 474) + mono(376, 478) + mono(112, 606) + mono(488, 604)
+    + baston(250, 385, .36, -8) + baston(346, 392, .36, 8) + baston(222, 618, .42, -8) + baston(366, 620, .42, 8)
+    + bolita(300, 268, "#3f86c4") + bolita(300, 476, D) + bolita(164, 460, "#3f86c4") + bolita(440, 462, R)
+    + bolita(168, 612, D) + bolita(300, 618, R) + bolita(430, 614, "#3f86c4");
+
+  // luces en el techo de la casita
+  let casa = "";
+  for (let i = 0; i <= 12; i++) {
+    const k = i / 6 - 1, x = -335 + k * 146, y = 424 + Math.abs(k) * 129;
+    casa += `<circle class="foco" style="animation-delay:${-i * .6}s" cx="${x}" cy="${y}" r="5" fill="${luces[i % 4]}"/>`;
+  }
+  $("lucesCasa").innerHTML = casa;
+
+  // guirnalda colgante de arriba
+  let g = "";
+  for (let i = 0; i < 12; i++) {
+    const x = i * 200;
+    g += `<path d="M${x} -4Q${x + 100} 52 ${x + 200} -4" fill="none" stroke="#2d6b48" stroke-width="4"/>`;
+    for (let j = 0; j < 5; j++) {
+      const k = .1 + j * .2, bx = x + k * 200, by = -4 + 112 * k * (1 - k), col = luces[(i * 5 + j) % 4];
+      g += `<g class="foco" style="animation-delay:${-((i * 5 + j) * .7 % 3)}s"><circle cx="${bx}" cy="${by + 11}" r="13" fill="${col}" opacity=".25"/><ellipse cx="${bx}" cy="${by + 11}" rx="5" ry="8" fill="${col}"/></g>
+        <rect x="${bx - 3}" y="${by}" width="6" height="5" fill="#214f36"/>`;
+    }
+  }
+  $("guirnalda").innerHTML = g;
+
+  // estrellas y bosque lejano
+  let n = 7;
+  const azar = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  azar(); azar();
+  let e = "", b = "";
+  for (let i = 0; i < 70; i++)
+    e += `<circle ${i % 4 ? "" : 'class="foco"'} style="animation-delay:${-i * .37 % 3}s" cx="${azar() * 100}%" cy="${azar() * 100}%" r="${.6 + azar()}" fill="#fff6d8" opacity=".8"/>`;
+  for (let x = -10; x < 1620; x += 24 + azar() * 26) {
+    const h = 45 + azar() * 75, w = h * .27, y = 150;
+    b += `<path fill="${azar() < .5 ? "#1f3d50" : "#294a5d"}" d="M${x} ${y - h}l${w * .55} ${h * .36}h${-w * .2}l${w * .45} ${h * .32}h${-w * .2}l${w * .4} ${h * .32}H${x - w}l${w * .4} ${-h * .32}h${-w * .2}l${w * .45} ${-h * .32}h${-w * .2}z"/>
+      <path fill="#dce8f0" opacity=".75" d="M${x} ${y - h}l${w * .25} ${h * .17}q${-w * .25} ${-h * .05} ${-w * .5} 0z"/>`;
+  }
+  $("estrellas").innerHTML = e; $("bosque").innerHTML = b;
+})();
+
+// ---------- Esferas ----------
+const LUGARES = [[300,207],[252,300],[350,306],[206,408],[306,414],[402,404],[158,528],[300,536],[438,524]];
+const COLORES = ["dorada", "roja", "perla", "perla", "roja", "dorada", "roja", "dorada", "perla"];
+const comoFecha = f => { const [a, m, d] = f.split("-").map(Number); return new Date(a, m - 1, d); };
+
+const colorDe = i => COLORES[i % COLORES.length];
+const fotosNuevas = {};                      // fotos ya descifradas
+async function ponerFoto(img, nombre) {
+  img.dataset.nombre = nombre || "";
+  img.hidden = true;
+  img.removeAttribute("src");
+  if (!nombre) return;
+  try {
+    if (!fotosNuevas[nombre]) {
+      const r = await fetch(nombre);
+      if (!r.ok) return;
+      fotosNuevas[nombre] = URL.createObjectURL(new Blob([await cripto.abrir(await r.arrayBuffer())], { type: "image/jpeg" }));
+    }
+    if (img.dataset.nombre === nombre) { img.src = fotosNuevas[nombre]; img.hidden = false; }
+  } catch { /* sin foto, la carta se lee igual */ }
+}
+const mesDe = f => f.toLocaleDateString("es-MX", { month: "long" });
+const cerrada = m => datos.ESPERAR_FECHA && new Date() < comoFecha(m.fecha);
+
+const esferas = LUGARES.map((_, i) => {
+  const b = document.createElement("button");
+  b.style.left = LUGARES[i][0] / 6 + "%"; b.style.top = LUGARES[i][1] / 7.6 + "%";
+  b.style.animationDelay = -i * 1.3 + "s";
+  b.onclick = () => window.alTocarEsfera ? window.alTocarEsfera(i) : abrirCarta(datos.MENSAJES[i]);
+  $("escena").append(b);
+  return b;
+});
+
+function pintarTodo() {
+  $("titulo").textContent = datos.TITULO;
+  $("subtitulo").textContent = datos.SUBTITULO;
+  document.title = datos.PESTANA;
+  $("cartaBoton").textContent = datos.BOTON;
+  esferas.forEach((b, i) => {
+    const m = datos.MENSAJES[i], fecha = comoFecha(m.fecha), mes = mesDe(fecha);
+    b.className = "esfera " + (m.color || colorDe(i)) + (cerrada(m) ? " cerrada" : "");
+    b.setAttribute("aria-label", `Abrir mensaje del ${fecha.getDate()} de ${mes}`);
+    b.innerHTML = `<b>${fecha.getDate()}</b><small>${mes.slice(0, 3)}</small>`;
+  });
+}
+pintarTodo();
+// si la página está abierta a medianoche, la esfera se destapa sola
+setInterval(() => esferas.forEach((b, i) => b.classList.toggle("cerrada", cerrada(datos.MENSAJES[i]))), 1000);
+
+function abrirCarta(m) {
+  if (!listo) return;
+  const falta = cerrada(m);
+  $("cartaTitulo").textContent = falta ? datos.TITULO_CERRADA : m.titulo;
+  $("cartaTexto").textContent = falta
+    ? `${datos.TEXTO_CERRADA}\n\nSe abre el ${comoFecha(m.fecha).getDate()} de ${mesDe(comoFecha(m.fecha))} a las 12:00 de la noche.`  : m.mensaje;
+  $("cartaFirma").textContent = falta ? "" : datos.FIRMA;
+  ponerFoto($("cartaFoto"), falta ? "" : m.foto);
+  $("responder").hidden = falta;
+  const guardada = "arbolito-respuesta-" + m.fecha, caja = $("respuesta");
+  caja.value = localStorage.getItem(guardada) || "";
+  caja.oninput = () => localStorage.setItem(guardada, caja.value);
+  $("enviar").onclick = () => {
+    if (!caja.value.trim()) return caja.focus();
+    const f = comoFecha(m.fecha);
+    const texto = `💌 Respuesta a tu cartita del ${f.getDate()} de ${mesDe(f)}:\n\n${caja.value.trim()}`;
+    window.open(`https://wa.me/${datos.WHATSAPP.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`, "_blank");
+  };
+  $("carta").showModal();
+  $("carta").scrollTop = 0;
+}
+cargar();$("carta").onclick = e => {                  // tocar fuera de la carta la cierra
+  if (e.target !== $("carta")) return;
+  const r = $("carta").getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $("carta").close();
+};
+
+// ---------- Nieve ----------
+(function nevar() {
+  const lienzo = $("nieve"), c = lienzo.getContext("2d");
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w, h, copos;
+  const medir = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    lienzo.width = w * d; lienzo.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
+    copos = Array.from({ length: w < 700 ? 45 : 130 }, () => ({
+      x: Math.random() * w, y: Math.random() * h, r: .8 + Math.random() * 2.4, f: Math.random() * 6 }));
+    if (quieto) pintar(0);
+  };
+  function pintar(t) {
+    c.clearRect(0, 0, w, h);
+    c.fillStyle = "rgba(255,255,255,.75)";
+    for (const p of copos) {
+      if (!quieto) { p.y += p.r * .35; p.x += Math.sin(t / 1600 + p.f) * .3; }
+      if (p.y > h + 4) { p.y = -4; p.x = Math.random() * w; }
+      c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill();
+    }
+    if (!quieto) requestAnimationFrame(pintar);
+  }
+  medir();
+  let ancho = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== ancho || innerHeight > h) { ancho = innerWidth; medir(); } });
+  if (!quieto) requestAnimationFrame(pintar);
+})();
+</script>
+<script src="editor.js"></script>
+</body>
+</html>

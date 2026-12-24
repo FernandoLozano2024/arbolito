@@ -51,7 +51,7 @@
 
   // ---------- Barra ----------
   function abrirBarra() {
-    barra = crear(`<div class="barra"><p role="status">Toca una esfera para editarla</p>
+    barra = crear(`<div class="barra"><p role="status">Toca una esfera para editarla. ✅ lista, ✏️ aún no la puede ver</p>
       <div><button data-a="textos">Textos</button><button data-a="guardar" class="principal">Guardar</button><button data-a="salir">Salir</button></div></div>`);
     barra.onclick = e => ({ textos: editarTextos, guardar, salir })[e.target.dataset.a]?.();
     document.body.append(barra);
@@ -67,7 +67,8 @@
     try {
       const r = await guardarArchivo("cartas.bin", new TextEncoder().encode(JSON.stringify(datos)), sha, "Actualizar");
       sha = r.content.sha; cambios = false;
-      decir("¡Guardado! Ya se ve en el link");
+      const faltan = datos.MENSAJES.filter(m => !m.lista).length;
+      decir("¡Guardado! " + (faltan ? `Sin marcar como listas: ${faltan}` : "Todas están listas"));
     } catch (e) { decir(e.message); }
     b.disabled = false;
   }
@@ -90,7 +91,7 @@
     const d = crear(`<dialog class="ed"><form method="dialog"><h2>Textos</h2>
       ${campos.map(([k, n]) => `<label>${n}<input name="${k}"></label>`).join("")}
       <label class="check"><input type="checkbox" name="ESPERAR_FECHA"> Cada esfera se abre hasta que llegue su día</label>
-      <button>Listo</button></form></dialog>`);
+      <button>Aceptar</button></form></dialog>`);
     const f = d.querySelector("form");
     campos.forEach(([k]) => f.elements[k].value = datos[k]);
     f.elements.ESPERAR_FECHA.checked = datos.ESPERAR_FECHA;
@@ -111,7 +112,8 @@
       <label>Foto (opcional)<input type="file" name="archivo" accept="image/*"></label>
       <img alt="Foto de esta esfera" hidden><button type="button" class="suave" hidden>Quitar foto</button>
       <p class="error" role="alert"></p>
-      <button class="listo">Listo</button></form></dialog>`);
+      <label class="check"><input type="checkbox" name="lista"> <b>Ya está lista</b>: puede abrirla cuando llegue su día</label>
+      <button class="listo">Aceptar</button></form></dialog>`);
     const f = d.querySelector("form"), img = d.querySelector("img"), quitar = d.querySelector(".suave"), aviso = d.querySelector(".error");
     if (esFinal(m)) { d.classList.add("grande"); d.querySelector("textarea").rows = 18; }
     d.querySelector("h2").textContent = "Esfera del " + Number(m.fecha.slice(8));
@@ -119,11 +121,12 @@
     if (ya) { su.hidden = false; su.textContent = "💌 Te respondieron:\n" + ya.texto; }
     f.elements.titulo.value = m.titulo; f.elements.mensaje.value = m.mensaje;
     f.elements.color.value = m.color || colorDe(i);
+    f.elements.lista.checked = !!m.lista;
     const verFoto = () => { quitar.hidden = !m.foto; return ponerFoto(img, m.foto); };
     verFoto();
     f.oninput = e => {
       if (e.target.name === "archivo") return;
-      m.titulo = f.elements.titulo.value; m.mensaje = f.elements.mensaje.value; m.color = f.elements.color.value;
+      m.titulo = f.elements.titulo.value; m.mensaje = f.elements.mensaje.value; m.color = f.elements.color.value; m.lista = f.elements.lista.checked;
       cambio();
     };
     quitar.onclick = () => { m.foto = ""; f.elements.archivo.value = ""; verFoto(); cambio(); };

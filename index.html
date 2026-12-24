@@ -221,6 +221,7 @@
     color: #43261f; background: #fff; border: 1px solid #b99a7c; border-radius: 6px;
   }
   .ed .check { font-weight: 400; }
+  .ed .check input { width: 22px; height: 22px; margin-right: 6px; vertical-align: middle; accent-color: #1f5a3c; }
   .ed ol { padding-left: 22px; margin-bottom: 16px; line-height: 1.6; }
   .ed a { color: #a81a27; font-weight: 600; }
   .ed p.ayuda { margin: 0 0 12px; font-size: 1rem; line-height: 1.5; }
@@ -244,6 +245,11 @@
     font: 600 1rem Lora, Georgia, serif; color: #43261f; background: #e9dcc6;
   }
   .barra .principal { color: #fff; background: #1f5a3c; }
+  .editando .esfera { filter: none; }
+  .editando .esfera::after {
+    content: "✏️"; position: absolute; right: calc(var(--u) * -1); bottom: calc(var(--u) * -1); font-size: calc(var(--u) * 4.2); line-height: 1;
+  }
+  .editando .lista::after { content: "✅"; }
   .editando .mundo { margin-bottom: 104px; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -508,6 +514,10 @@ async function actualizar() {
     pintarTodo();
   } catch { /* se queda con lo que ya cargó */ }
 }
+// si ya es el día de una carta y aún no está lista, revisa cada 2 minutos si ya llegó
+setInterval(() => {
+  if (listo && !document.hidden && !document.querySelector("dialog[open]") && datos.MENSAJES.some(m => !m.lista && !faltaDia(m))) actualizar();
+}, 120000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizar(); });
 
 async function cargar() {
@@ -748,7 +758,9 @@ async function ponerFoto(img, nombre) {
 }
 const mesDe = f => f.toLocaleDateString("es-MX", { month: "long" });
 const esFinal = m => m.fecha === "2027-01-01";   // la última carta va en grande
-const cerrada = m => datos.ESPERAR_FECHA && new Date() < comoFecha(m.fecha);
+const faltaDia = m => datos.ESPERAR_FECHA && new Date() < comoFecha(m.fecha);
+// se abre solo si ya es su día Y el dueño la marcó como lista en el editor
+const cerrada = m => listo && (!m.lista || faltaDia(m));
 
 const esferas = LUGARES.map((_, i) => {
   const b = document.createElement("button");
@@ -766,7 +778,7 @@ function pintarTodo() {
   $("cartaBoton").textContent = datos.BOTON;
   esferas.forEach((b, i) => {
     const m = datos.MENSAJES[i], fecha = comoFecha(m.fecha), mes = mesDe(fecha);
-    b.className = "esfera " + (m.color || colorDe(i)) + (cerrada(m) ? " cerrada" : respuestas[m.fecha] ? " respondida" : "");
+    b.className = "esfera " + (m.color || colorDe(i)) + (cerrada(m) ? " cerrada" : respuestas[m.fecha] ? " respondida" : "") + (m.lista ? " lista" : " pendiente");
     b.setAttribute("aria-label", `Abrir mensaje del ${fecha.getDate()} de ${mes}`);
     b.innerHTML = `<b>${fecha.getDate()}</b><small>${mes.slice(0, 3)}</small>`;
   });
@@ -796,7 +808,7 @@ function abrirCarta(m) {
   $("carta").classList.toggle("final", !falta && esFinal(m));
   $("cartaTitulo").textContent = falta ? datos.TITULO_CERRADA : m.titulo;
   $("cartaTexto").textContent = falta
-    ? `${datos.TEXTO_CERRADA}\n\nSe abre el ${comoFecha(m.fecha).getDate()} de ${mesDe(comoFecha(m.fecha))} a las 12:00 de la noche.`  : m.mensaje;
+    ? !faltaDia(m) ? "Tu cartita ya casi llega. Vuelve en un ratito." : `${datos.TEXTO_CERRADA}\n\nSe abre el ${comoFecha(m.fecha).getDate()} de ${mesDe(comoFecha(m.fecha))} a las 12:00 de la noche.`  : m.mensaje;
   $("cartaFirma").textContent = falta ? "" : datos.FIRMA;
   ponerFoto($("cartaFoto"), falta ? "" : m.foto);
   $("responder").hidden = falta;

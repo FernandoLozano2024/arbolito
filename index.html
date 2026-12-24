@@ -245,6 +245,29 @@
     font: 600 1rem Lora, Georgia, serif; color: #43261f; background: #e9dcc6;
   }
   .barra .principal { color: #fff; background: #1f5a3c; }
+  .panel { width: min(96vw, 680px); max-height: 94vh; max-height: 94dvh; padding: 0; text-align: left; }
+  .panel h2 { padding: 22px 18px 0; text-align: center; }
+  .panel .resumen { margin: 4px 18px 14px; font-size: 1rem; line-height: 1.5; text-align: center; }
+  .panel ul { list-style: none; padding: 0 16px; }
+  .panel li { padding: 14px 0; border-top: 1px solid #e0c79b; }
+  .panel .cabeza { display: flex; align-items: center; gap: 12px; }
+  .panel .fecha {
+    flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 1.15rem; color: var(--tinta);
+    background: radial-gradient(circle at 32% 26%, var(--claro) 10%, var(--base) 55%, var(--oscuro));
+  }
+  .panel .datos { flex: 1; min-width: 0; line-height: 1.35; }
+  .panel .datos b { display: block; overflow-wrap: anywhere; }
+  .panel .datos small { font-size: .9rem; color: #6b4a3c; }
+  .panel .interruptor { flex: none; font-size: .9rem; text-align: center; cursor: pointer; }
+  .panel .interruptor input { display: block; width: 26px; height: 26px; margin: 0 auto 2px; accent-color: #1f5a3c; }
+  .panel .texto { margin: 10px 0 0; font-size: .95rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .panel .contesto { margin: 10px 0 0; padding: 10px 12px; font-size: .95rem; line-height: 1.5; background: #f6e3d6; border-radius: 6px; }
+  .panel .fila { display: flex; gap: 8px; margin-top: 10px; }
+  .panel button { flex: 1; width: auto; padding: 11px 8px; }
+  .panel button.suave, .panel button.suave:hover { background: #e9dcc6; color: #43261f; }
+  .panel .pie { position: sticky; bottom: 0; padding: 10px 16px 14px; background: #fdf6e8; border-top: 3px solid #b81f2b; }
+  .panel .pie p { margin: 0; font-size: .95rem; line-height: 1.4; text-align: center; }
+
   .editando .esfera { filter: none; }
   .editando .esfera::after {
     content: "✏️"; position: absolute; right: calc(var(--u) * -1); bottom: calc(var(--u) * -1); font-size: calc(var(--u) * 4.2); line-height: 1;
@@ -423,7 +446,7 @@ const $ = id => document.getElementById(id);
 // después del #, y esa parte nunca se envía al servidor.
 let datos = {
   TITULO: "Feliz Navidad", SUBTITULO: "Abriendo el arbolito…", PESTANA: "Feliz Navidad", BOTON: "Volver al arbolito", FIRMA: "",
-  ESPERAR_FECHA: false, TITULO_CERRADA: "Todavía no", TEXTO_CERRADA: "", LLAVE: "",
+  ESPERAR_FECHA: false, TITULO_CERRADA: "Todavía no", TEXTO_CERRADA: "", LLAVE: "", DUENO: "",
   MENSAJES: ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"]
     .map(fecha => ({ fecha, titulo: "", mensaje: "", color: "", foto: "" })),
 };
@@ -520,10 +543,17 @@ setInterval(() => {
 }, 120000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizar(); });
 
+// el panel solo se abre en los dispositivos donde se usó el link del dueño
+async function esDueno() {
+  if (!datos.DUENO) return true;
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(localStorage.getItem("arbolito-dueno") || ""));
+  return aBase64(new Uint8Array(h)) === datos.DUENO;
+}
 async function cargar() {
   const avisar = t => { datos.SUBTITULO = t; pintarTodo(); };
-  const enLink = location.hash.slice(1);
-  const clave = /^[\w-]{43}$/.test(enLink) ? enLink : localStorage.getItem("arbolito-clave");
+  // #clave para leer; #clave.codigo es el link del dueño y abre el panel
+  const [, enLink, codigo] = location.hash.match(/^#([\w-]{43})(?:\.([\w-]{16,}))?$/) || [];
+  const clave = enLink || localStorage.getItem("arbolito-clave");
   if (!clave) return avisar("Este arbolito es privado. Ábrelo con el link completo que te mandaron.");
   let bytes;
   try {
@@ -535,6 +565,11 @@ async function cargar() {
     await cripto.usar(clave);
     await abrirDatos(bytes);
     localStorage.setItem("arbolito-clave", clave);
+    if (codigo) {
+      history.replaceState(null, "", "#" + clave);   // así, si copia la dirección, comparte solo el link normal
+      localStorage.setItem("arbolito-dueno", codigo);
+      window.abrirPanel ? window.abrirPanel() : window.panelPendiente = true;
+    }
     actualizar();
   } catch { if (!listo) avisar("El link está incompleto. Pide que te lo manden otra vez."); }
 }
@@ -802,16 +837,16 @@ function abrirSobre(m) {
   s.showModal();
 }
 let cartaAbierta = "";
-function abrirCarta(m) {
+function abrirCarta(m, previa = false) {
   if (!listo) return;
-  const falta = cerrada(m);
+  const falta = !previa && cerrada(m);
   $("carta").classList.toggle("final", !falta && esFinal(m));
   $("cartaTitulo").textContent = falta ? datos.TITULO_CERRADA : m.titulo;
   $("cartaTexto").textContent = falta
     ? !faltaDia(m) ? "Tu cartita ya casi llega. Vuelve en un ratito." : `${datos.TEXTO_CERRADA}\n\nSe abre el ${comoFecha(m.fecha).getDate()} de ${mesDe(comoFecha(m.fecha))} a las 12:00 de la noche.`  : m.mensaje;
   $("cartaFirma").textContent = falta ? "" : datos.FIRMA;
   ponerFoto($("cartaFoto"), falta ? "" : m.foto);
-  $("responder").hidden = falta;
+  $("responder").hidden = falta || previa;
   const borrador = "arbolito-respuesta-" + m.fecha, caja = $("respuesta"), enviar = $("enviar"), estado = $("estado");
   const rotular = () => {
     const ya = respuestas[m.fecha];

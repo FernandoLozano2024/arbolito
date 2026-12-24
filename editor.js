@@ -1,8 +1,8 @@
-// Modo edición: se abre tocando 5 veces la estrella del árbol.
+// Panel del dueño: se abre con su link privado o, en ese mismo dispositivo, tocando 5 veces la estrella.
 // Guarda todo cifrado en GitHub. La llave viene dentro de las cartas cifradas.
 (function () {
   const CREAR_LLAVE = "https://github.com/settings/personal-access-tokens/new?name=arbolito-nueva&description=Editar+mi+arbolito&expires_in=30&contents=write";
-  let sha = "", cambios = false, barra = null;
+  let panel = null, sha = "", cambios = false, barra = null;
 
   const crear = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
 
@@ -16,7 +16,8 @@
 
   // ---------- Entrar ----------
   async function entrar() {
-    if (barra || !listo) return;
+    if (!listo || !(await esDueno())) return;
+    if (barra) return panel || abrirPanel();
     if (!datos.LLAVE) return pedirLlave();
     try { await traerUltimo(); abrirBarra(); } catch (e) {
       if (e.status === 401 || e.status === 403) return pedirLlave(e.message);
@@ -52,25 +53,70 @@
   // ---------- Barra ----------
   function abrirBarra() {
     barra = crear(`<div class="barra"><p role="status">Toca una esfera para editarla. ✅ lista, ✏️ aún no la puede ver</p>
-      <div><button data-a="textos">Textos</button><button data-a="guardar" class="principal">Guardar</button><button data-a="salir">Salir</button></div></div>`);
-    barra.onclick = e => ({ textos: editarTextos, guardar, salir })[e.target.dataset.a]?.();
+      <div><button data-a="panel">Panel</button><button data-a="guardar" class="principal">Guardar</button><button data-a="salir">Salir</button></div></div>`);
+    barra.onclick = e => ({ panel: abrirPanel, guardar, salir })[e.target.dataset.a]?.();
     document.body.append(barra);
     document.body.classList.add("editando");
     window.alTocarEsfera = editarEsfera;
+    abrirPanel();
   }
-  const decir = t => { if (barra) barra.querySelector("p").textContent = t; };
-  function cambio() { cambios = true; pintarTodo(); decir("Tienes cambios sin guardar"); }
+
+  // ---------- Panel de control ----------
+  function abrirPanel() {
+    panel = crear(`<dialog class="panel" aria-label="Panel de control"><h2>Mi panel</h2><p class="resumen"></p><ul></ul>
+      <div class="pie"><p role="status">Lo que cambies no se ve hasta que le des a Guardar</p>
+        <div class="fila"><button data-a="textos" class="suave">Textos</button><button data-a="guardar">Guardar</button><button data-a="cerrar" class="suave">Ver arbolito</button><button data-a="salir" class="suave">Salir</button></div></div></dialog>`);
+    panel.onclick = e => {
+      const { a, i } = e.target.dataset;
+      if (a === "editar") editarEsfera(i);
+      if (a === "ver") abrirCarta(datos.MENSAJES[i], true);
+      ({ textos: editarTextos, guardar, salir, cerrar: () => panel.close() })[a]?.();
+    };
+    panel.onchange = e => {
+      const { i } = e.target.dataset;
+      if (i === undefined) return;
+      datos.MENSAJES[i].lista = e.target.checked;
+      cambio();
+    };
+    panel.addEventListener("close", () => { panel = null; });
+    pintarPanel();
+    mostrar(panel);
+  }
+  function estadoDe(m) {
+    const dia = `${Number(m.fecha.slice(8))} de ${mesDe(comoFecha(m.fecha))}`;
+    if (!m.lista) return "✏️ Borrador: no la puede ver";
+    return faltaDia(m) ? `🔒 Lista: se abre el ${dia}` : "👀 Ya la puede abrir";
+  }
+  function pintarPanel() {
+    if (!panel) return;
+    const listas = datos.MENSAJES.filter(m => m.lista).length, contestadas = datos.MENSAJES.filter(m => respuestas[m.fecha]).length;
+    panel.querySelector(".resumen").textContent = `${listas} de ${datos.MENSAJES.length} cartas listas, ${contestadas} ${contestadas === 1 ? "respuesta" : "respuestas"}`;
+    const ul = panel.querySelector("ul");
+    if (!ul.children.length) datos.MENSAJES.forEach((_, i) => ul.append(crear(`<li><div class="cabeza"><span class="fecha"></span>
+      <div class="datos"><b></b><small></small></div><label class="interruptor"><input type="checkbox" data-i="${i}">Lista</label></div>
+      <p class="texto"></p><p class="contesto"></p>
+      <div class="fila"><button data-a="editar" data-i="${i}">Editar</button><button data-a="ver" data-i="${i}" class="suave">Ver como queda</button></div></li>`)));
+    datos.MENSAJES.forEach((m, i) => {
+      const li = ul.children[i], q = c => li.querySelector(c), r = respuestas[m.fecha];
+      q(".fecha").className = "fecha " + (m.color || colorDe(i)); q(".fecha").textContent = Number(m.fecha.slice(8));
+      q("b").textContent = m.titulo || "Sin título"; q("small").textContent = estadoDe(m);
+      q("input").checked = !!m.lista; q(".texto").textContent = m.mensaje.replace(/\s+/g, " ") || "Sin mensaje todavía";
+      q(".contesto").hidden = !r; q(".contesto").textContent = r ? "💌 Te respondió: " + r.texto : "";
+    });
+  }
+  const decir = t => { if (barra) barra.querySelector("p").textContent = t; if (panel) panel.querySelector(".pie p").textContent = t; };
+  function cambio() { cambios = true; pintarTodo(); pintarPanel(); decir("Tienes cambios sin guardar"); }
 
   async function guardar() {
-    const b = barra.querySelector(".principal");
-    b.disabled = true; decir("Guardando…");
+    const botones = document.querySelectorAll("[data-a=guardar]");
+    botones.forEach(b => b.disabled = true); decir("Guardando…");
     try {
       const r = await guardarArchivo("cartas.bin", new TextEncoder().encode(JSON.stringify(datos)), sha, "Actualizar");
       sha = r.content.sha; cambios = false;
       const faltan = datos.MENSAJES.filter(m => !m.lista).length;
       decir("¡Guardado! " + (faltan ? `Sin marcar como listas: ${faltan}` : "Todas están listas"));
     } catch (e) { decir(e.message); }
-    b.disabled = false;
+    botones.forEach(b => b.disabled = false);
   }
   function salir() {
     if (cambios) {
@@ -79,7 +125,7 @@
       d.onclick = e => { const a = e.target.dataset.a; if (a) d.close(); if (a === "si") { cambios = false; location.reload(); } };
       return mostrar(d);
     }
-    barra.remove(); barra = null; window.alTocarEsfera = null;
+    panel?.close(); barra.remove(); barra = null; window.alTocarEsfera = null;
     document.body.classList.remove("editando");
   }
   addEventListener("beforeunload", e => { if (cambios) e.preventDefault(); });
@@ -160,6 +206,9 @@
       im.src = url;
     });
   }
+
+  window.abrirPanel = entrar;
+  if (window.panelPendiente) entrar();
 
   // ---------- 5 toques en la estrella ----------
   let toques = [];

@@ -1,53 +1,35 @@
 // Modo edición: se abre tocando 5 veces la estrella del árbol.
-// Guarda todo cifrado en GitHub, con una llave que solo vive en el dispositivo del dueño.
+// Guarda todo cifrado en GitHub. La llave viene dentro de las cartas cifradas.
 (function () {
-  const REPO = "FernandoLozano2024/arbolito";
-  const API = `https://api.github.com/repos/${REPO}/contents/`;
-  const LLAVE = "arbolito-llave";
-  const CREAR_LLAVE = "https://github.com/settings/personal-access-tokens/new?name=arbolito&description=Editar+mi+arbolito&expires_in=30&contents=write";
-  let llave = "", sha = "", cambios = false, barra = null;
+  const CREAR_LLAVE = "https://github.com/settings/personal-access-tokens/new?name=arbolito-nueva&description=Editar+mi+arbolito&expires_in=30&contents=write";
+  let sha = "", cambios = false, barra = null;
 
   const crear = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
 
-  // ---------- GitHub ----------
-  async function pedir(ruta, opciones = {}) {
-    let r;
-    try {
-      r = await fetch(API + ruta, {
-        ...opciones, cache: "no-store",
-        headers: { Authorization: "Bearer " + llave, Accept: "application/vnd.github+json" },
-      });
-    } catch { throw new Error("No hay conexión. Revisa tu internet e intenta otra vez."); }
-    if (r.ok) return r.json();
-    if (r.status === 401) { localStorage.removeItem(LLAVE); throw new Error("La llave no sirve o ya venció. Crea una nueva."); }
-    if (r.status === 403 || r.status === 404) throw new Error("La llave no tiene permiso. Al crearla elige el repositorio arbolito y Contents: Read and write.");
-    if (r.status === 409 || r.status === 422) throw new Error("La página se cambió desde otro lugar. Sal del modo edición y vuelve a entrar.");
-    throw new Error("GitHub respondió con el error " + r.status + ". Intenta otra vez.");
-  }
-  const aBase64 = bytes => {
-    let s = "";
-    for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    return btoa(s);
-  };
-  const deBase64 = b => Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0));
-
   async function traerUltimo() {
-    const r = await pedir("cartas.bin?t=" + Date.now());
+    const r = await pedir("cartas.bin?t=" + Date.now(), {}, true);
     await abrirDatos(deBase64(r.content));
     sha = r.sha;
+    await traerRespuestas();
+    pintarTodo();
   }
+
   // ---------- Entrar ----------
   async function entrar() {
     if (barra || !listo) return;
-    llave = localStorage.getItem(LLAVE) || "";
-    if (!llave) return pedirLlave();
-    try { await traerUltimo(); abrirBarra(); } catch (e) { pedirLlave(e.message); }
+    if (!datos.LLAVE) return pedirLlave();
+    try { await traerUltimo(); abrirBarra(); } catch (e) {
+      if (e.status === 401 || e.status === 403) return pedirLlave(e.message);
+      const d = crear(`<dialog class="ed"><h2>No se pudo entrar</h2><p class="ayuda"></p><button>Cerrar</button></dialog>`);
+      d.querySelector("p").textContent = e.message;
+      d.querySelector("button").onclick = () => d.close();
+      mostrar(d);
+    }
   }
-
   function pedirLlave(error = "") {
     const d = crear(`<dialog class="ed"><form>
       <h2>Modo edición</h2>
-      <p class="ayuda">Solo la primera vez necesitas una llave de GitHub, para que nadie más pueda cambiar tu página.</p>
+      <p class="ayuda">Hace falta una llave nueva de GitHub para poder guardar.</p>
       <ol><li><a href="${CREAR_LLAVE}" target="_blank" rel="noopener">Crea tu llave aquí</a></li>
         <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca <b>arbolito</b></li>
         <li>En <b>Permissions</b> revisa que <b>Contents</b> diga <b>Read and write</b></li>
@@ -59,8 +41,8 @@
     d.querySelector(".suave").onclick = () => d.close();
     d.querySelector("form").onsubmit = async e => {
       e.preventDefault();
-      llave = d.querySelector("input").value.trim();
-      try { await traerUltimo(); localStorage.setItem(LLAVE, llave); d.close(); abrirBarra(); }
+      const nueva = datos.LLAVE = d.querySelector("input").value.trim();
+      try { await traerUltimo(); datos.LLAVE = nueva; d.close(); abrirBarra(); cambio(); decir("Dale a Guardar para terminar de poner la llave"); }
       catch (err) { d.querySelector(".error").textContent = err.message; }
     };
     mostrar(d);
@@ -83,10 +65,9 @@
     const b = barra.querySelector(".principal");
     b.disabled = true; decir("Guardando…");
     try {
-      const r = await pedir("cartas.bin", { method: "PUT", body: JSON.stringify({
-        message: "Actualizar", sha, content: aBase64(await cripto.cifrar(new TextEncoder().encode(JSON.stringify(datos)))) }) });
+      const r = await guardarArchivo("cartas.bin", new TextEncoder().encode(JSON.stringify(datos)), sha, "Actualizar");
       sha = r.content.sha; cambios = false;
-      decir("¡Guardado! En 1 o 2 minutos se ve en el link");
+      decir("¡Guardado! Ya se ve en el link");
     } catch (e) { decir(e.message); }
     b.disabled = false;
   }
@@ -105,8 +86,7 @@
   // ---------- Formularios ----------
   function editarTextos() {
     const campos = [["TITULO", "Título"], ["SUBTITULO", "Subtítulo"], ["PESTANA", "Nombre de la pestaña"], ["FIRMA", "Firma de las cartitas (opcional)"],
-      ["BOTON", "Botón para cerrar la cartita"], ["TITULO_CERRADA", "Título si aún no es el día"], ["TEXTO_CERRADA", "Texto si aún no es el día"],
-      ["WHATSAPP", "Tu WhatsApp con 52 (opcional)"]];
+      ["BOTON", "Botón para cerrar la cartita"], ["TITULO_CERRADA", "Título si aún no es el día"], ["TEXTO_CERRADA", "Texto si aún no es el día"]];
     const d = crear(`<dialog class="ed"><form method="dialog"><h2>Textos</h2>
       ${campos.map(([k, n]) => `<label>${n}<input name="${k}"></label>`).join("")}
       <label class="check"><input type="checkbox" name="ESPERAR_FECHA"> Cada esfera se abre hasta que llegue su día</label>
@@ -124,7 +104,7 @@
 
   function editarEsfera(i) {
     const m = datos.MENSAJES[i];
-    const d = crear(`<dialog class="ed"><form method="dialog"><h2></h2>
+    const d = crear(`<dialog class="ed"><form method="dialog"><h2></h2><p class="suRespuesta" hidden></p>
       <label>Título<input name="titulo"></label>
       <label>Mensaje<textarea name="mensaje" rows="7"></textarea></label>
       <label>Color de la esfera<select name="color">${["roja", "dorada", "perla", "verde", "azul"].map(c => `<option>${c}</option>`).join("")}</select></label>
@@ -134,6 +114,8 @@
       <button class="listo">Listo</button></form></dialog>`);
     const f = d.querySelector("form"), img = d.querySelector("img"), quitar = d.querySelector(".suave"), aviso = d.querySelector(".error");
     d.querySelector("h2").textContent = "Esfera del " + Number(m.fecha.slice(8));
+    const ya = respuestas[m.fecha], su = d.querySelector(".suRespuesta");
+    if (ya) { su.hidden = false; su.textContent = "💌 Te respondieron:\n" + ya.texto; }
     f.elements.titulo.value = m.titulo; f.elements.mensaje.value = m.mensaje;
     f.elements.color.value = m.color || colorDe(i);
     const verFoto = () => { quitar.hidden = !m.foto; return ponerFoto(img, m.foto); };
@@ -150,8 +132,7 @@
       listo.disabled = true; aviso.textContent = "Subiendo foto…";
       try {
         const chica = await achicar(archivo), nombre = `foto-${m.fecha}-${Date.now()}.bin`;
-        await pedir(nombre, { method: "PUT", body: JSON.stringify({
-          message: "Agregar foto", content: aBase64(await cripto.cifrar(await chica.arrayBuffer())) }) });
+        await guardarArchivo(nombre, new Uint8Array(await chica.arrayBuffer()), undefined, "Agregar foto");
         fotosNuevas[nombre] = URL.createObjectURL(chica);
         m.foto = nombre; verFoto(); cambio(); aviso.textContent = "";
       } catch (err) { aviso.textContent = err.message; }

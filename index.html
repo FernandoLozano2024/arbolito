@@ -133,6 +133,37 @@
   dialog button:hover { background: #17472f; }
   dialog button:focus-visible { outline: 3px solid #e0a93b; outline-offset: 2px; }
 
+  .respondida::after {
+    content: "❤️"; position: absolute; right: calc(var(--u) * -1); bottom: calc(var(--u) * -1); font-size: calc(var(--u) * 4.2); line-height: 1;
+  }
+  .responder button:disabled { opacity: .55; }
+  .responder p { margin: 10px 0 0; font-size: .95rem; line-height: 1.5; color: #1f5a3c; }
+  .responder p:empty { display: none; }
+
+  /* Carta con borde de caramelo */
+  #carta {
+    border: 13px solid; border-radius: 0;
+    border-image: repeating-linear-gradient(45deg, #c52a37 0 13px, #fffaf0 13px 26px, #1f6a45 26px 39px, #fffaf0 39px 52px) 13;
+    box-shadow: 0 0 0 2px #e8c16a, 0 24px 70px rgba(0, 0, 0, .6);
+  }
+  #carta .acebo { display: block; width: 116px; margin: -10px auto 4px; }
+
+  /* Sobre */
+  #sobre { width: min(86vw, 400px); padding: 0; overflow: visible; background: none; box-shadow: none; color: #fbf3e2; }
+  #sobre button, #sobre button:hover { display: block; width: 100%; padding: 0; background: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+  #sobre svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 16px 24px rgba(0, 0, 0, .5)); }
+  #sobre span { display: block; margin-top: 18px; font-size: 1.1rem; }
+  #sobre .tapa, #sobre .tapaAtras { transform-origin: 160px 122px; }
+  #sobre .tapa { transition: transform .28s ease-in; }
+  #sobre .tapaAtras { transform: scaleY(0); transition: transform .28s ease-out .28s; }
+  #sobre .hoja { transition: transform .6s cubic-bezier(.3, .8, .4, 1) .5s; }
+  #sobre .sello { transform-origin: 160px 240px; transition: transform .18s ease-in; }
+  #sobre.abierto .tapa { transform: scaleY(0); }
+  #sobre.abierto .tapaAtras { transform: scaleY(-1); }
+  #sobre.abierto .hoja { transform: translateY(-112px); }
+  #sobre.abierto .sello { transform: scale(0); }
+  #sobre.abierto span { visibility: hidden; }
+
   /* Celular parado: cada cosa en su lugar, sin encimarse */
   @media (max-width: 700px) and (orientation: portrait) {
     .mundo { --suelo: 35vw; }
@@ -176,6 +207,8 @@
   .ed p.ayuda { margin: 0 0 12px; font-size: 1rem; line-height: 1.5; }
   .ed p.error { margin: 0 0 12px; font-size: .95rem; line-height: 1.5; color: #a81a27; }
   .ed p.error:empty { display: none; }
+  .ed .suRespuesta { margin: 0 0 16px; padding: 12px; font-size: 1rem; line-height: 1.5; background: #f6e3d6; border-radius: 6px; }
+  .ed .suRespuesta[hidden] { display: none; }
   .ed img { margin: 0 auto 12px; }
   .ed button { width: 100%; margin-top: 8px; }
   .ed button[hidden] { display: none; }
@@ -298,15 +331,61 @@
 
 <canvas id="nieve" aria-hidden="true"></canvas>
 
+<dialog id="sobre" aria-label="Sobre con una cartita">
+  <button type="button" id="abrirSobre">
+    <svg viewBox="0 0 320 340" aria-hidden="true">
+      <defs>
+        <pattern id="copitos" width="44" height="44" patternUnits="userSpaceOnUse">
+          <path d="M12 5v14M6 8.500l12 7M6 15.500l12-7" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".28"/><circle cx="34" cy="32" r="2" fill="#fff" opacity=".28"/>
+        </pattern>
+        <pattern id="caramelo" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0h28v28H0z" fill="#fffaf0"/><path d="M0 0h7v28H0z" fill="#c52a37"/><path d="M14 0h7v28h-7z" fill="#1f6a45"/>
+        </pattern>
+        <g id="ramitaAcebo">
+          <path d="M0 0q7-15 19-13 1-9 13-8 5-8 18-3-4 8 1 14-9 2-11 10-10-3-16 5-10-8-24-5z" fill="#1f6a45"/><path d="M2-1q20-13 46-21" stroke="#7fc394" stroke-width="1.500" fill="none"/>
+        </g>
+      </defs>
+      <path d="M8 120h304q8 0 8 8v194q0 8-8 8H8q-8 0-8-8V128q0-8 8-8z" fill="#7d0f1a"/>
+      <g class="tapaAtras"><path d="M0 122h320L168 246q-8 6-16 0z" fill="#1f6a45"/><path d="M0 122h320L168 246q-8 6-16 0z" fill="url(#copitos)"/></g>
+      <g class="hoja">
+        <path d="M22 134h276v180H22z" fill="url(#caramelo)"/><path d="M31 143h258v162H31z" fill="#fdf6e8"/>
+        <path d="M160 152l13 19h-7l11 17h-34l11-17h-7z" fill="#1f6a45"/><path d="M157 188h6v7h-6z" fill="#6d472a"/><circle cx="160" cy="152" r="4" fill="#e3b04b"/>
+        <path d="M66 210h188M66 226h188M66 242h188M66 258h120" stroke="#dcc7a4" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <path d="M0 128L150 238q10 7 20 0L320 128v194q0 8-8 8H8q-8 0-8-8z" fill="#c52a37"/>
+      <path d="M0 128L150 238q10 7 20 0L320 128v194q0 8-8 8H8q-8 0-8-8z" fill="url(#copitos)"/>
+      <path d="M4 327L132 226M316 327L188 226" stroke="#a81a27" stroke-width="2"/>
+      <path d="M0 316h320v6q0 8-8 8H8q-8 0-8-8z" fill="url(#caramelo)"/>
+      <text id="sobrePara" x="160" y="301" text-anchor="middle" font-family="Great Vibes, cursive" font-size="32" fill="#fff6df"></text>
+      <g class="tapa">
+        <path d="M0 126q0-6 8-6h304q8 0 8 6L168 246q-8 6-16 0z" fill="#b81f2b"/><path d="M0 126q0-6 8-6h304q8 0 8 6L168 246q-8 6-16 0z" fill="url(#copitos)"/>
+        <path d="M2 128L152 246q8 6 16 0L318 128" fill="none" stroke="#e8c16a" stroke-width="3"/>
+        <path d="M0 126q0-8 8-8h304q8 0 8 8-9 13-20 3-10 14-22 2-11 15-24 1-10 12-21 0-13 16-26 1-11 13-23 0-12 15-25 0-11 13-22 0-13 15-25 0-11 12-22-1-12 15-24 0-11 13-22-2-9 11-20 1-9 8-18-5z" fill="#f7fbff"/>
+      </g>
+      <g class="sello">
+        <use href="#ramitaAcebo" transform="translate(178 238)"/><use href="#ramitaAcebo" transform="translate(142 238) scale(-1 1)"/>
+        <circle cx="160" cy="240" r="25" fill="#c98f2c"/><circle cx="160" cy="240" r="20" fill="#eec263"/>
+        <path d="M160 253c-22-14-13-27-5-24q4 1 5 6 1-5 5-6c8-3 17 10-5 24z" fill="#b81f2b"/>
+      </g>
+    </svg>
+    <span>Toca el sobre para abrirlo</span>
+  </button>
+</dialog>
+
 <dialog id="carta" aria-labelledby="cartaTitulo">
+  <svg class="acebo" viewBox="0 0 116 40" aria-hidden="true">
+    <use href="#ramitaAcebo" transform="translate(60 32)"/><use href="#ramitaAcebo" transform="translate(56 32) scale(-1 1)"/>
+    <circle cx="52" cy="29" r="6" fill="#d32f3c"/><circle cx="64" cy="29" r="6" fill="#b81f2b"/><circle cx="58" cy="20" r="6" fill="#e2505b"/>
+  </svg>
   <h2 id="cartaTitulo" tabindex="-1" autofocus></h2>
   <img id="cartaFoto" alt="" hidden>
   <p id="cartaTexto"></p>
   <p id="cartaFirma" class="firma"></p>
   <div id="responder" class="responder">
-    <label for="respuesta">Respóndeme aquí</label>
+    <label for="respuesta" id="respuestaTitulo"></label>
     <textarea id="respuesta" rows="3" placeholder="Escribe lo que quieras decirme"></textarea>
-    <button type="button" id="enviar">Enviar por WhatsApp</button>
+    <button type="button" id="enviar"></button>
+    <p id="estado" role="status"></p>
   </div>
   <form method="dialog"><button id="cartaBoton"></button></form>
 </dialog>
@@ -317,7 +396,7 @@ const $ = id => document.getElementById(id);
 // después del #, y esa parte nunca se envía al servidor.
 let datos = {
   TITULO: "Feliz Navidad", SUBTITULO: "Abriendo el arbolito…", PESTANA: "Feliz Navidad", BOTON: "Volver al arbolito", FIRMA: "",
-  ESPERAR_FECHA: false, TITULO_CERRADA: "Todavía no", TEXTO_CERRADA: "", WHATSAPP: "",
+  ESPERAR_FECHA: false, TITULO_CERRADA: "Todavía no", TEXTO_CERRADA: "", LLAVE: "",
   MENSAJES: ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"]
     .map(fecha => ({ fecha, titulo: "", mensaje: "", color: "", foto: "" })),
 };
@@ -345,6 +424,69 @@ async function abrirDatos(bytes) {
   listo = true;
   pintarTodo();
 }
+// ---------- GitHub: guarda cartas y respuestas, siempre cifradas ----------
+const API = "https://api.github.com/repos/FernandoLozano2024/arbolito/contents/";
+const AUTOR = { name: "FernandoLozano2024", email: "166869286+FernandoLozano2024@users.noreply.github.com" };
+const aBase64 = bytes => {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(s);
+};
+const deBase64 = b => Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0));
+// Leer funciona siempre, aunque la llave ya haya vencido; guardar sí necesita una llave vigente
+async function pedir(ruta, opciones = {}, estricto = false) {
+  let r;
+  try {
+    r = await fetch(API + ruta, {
+      ...opciones, cache: "no-store",
+      headers: { Authorization: "Bearer " + datos.LLAVE, Accept: "application/vnd.github+json" },
+    });
+  } catch { throw new Error("No hay conexión. Revisa tu internet e intenta otra vez."); }
+  if (r.status === 401 && !opciones.method && !estricto) {
+    try { r = await fetch(API + ruta, { cache: "no-store", headers: { Accept: "application/vnd.github+json" } }); } catch { /* se avisa abajo */ }
+  }
+  if (r.ok) return r.json();
+  const textos = {
+    401: "La llave para guardar ya venció.", 403: "La llave no tiene permiso para guardar.",
+    409: "Se guardó algo al mismo tiempo. Intenta otra vez.", 422: "Se guardó algo al mismo tiempo. Intenta otra vez.",
+  };
+  throw Object.assign(new Error(textos[r.status] || "No se pudo guardar. Intenta otra vez."), { status: r.status });
+}
+const guardarArchivo = async (nombre, bytes, sha, message) => pedir(nombre, {
+  method: "PUT", body: JSON.stringify({ message, sha, author: AUTOR, committer: AUTOR, content: aBase64(await cripto.cifrar(bytes)) }),
+});
+
+const respuestas = {};                       // fecha -> { texto, sha }
+const archivoRespuesta = fecha => `respuesta-${fecha}.bin`;
+async function traerRespuestas() {
+  const lista = await pedir("?t=" + Date.now());
+  await Promise.all(lista.filter(a => /^respuesta-[\d-]{10}\.bin$/.test(a.name)).map(async a => {
+    const fecha = a.name.slice(10, 20);
+    if (respuestas[fecha]?.sha === a.sha) return;
+    const r = await pedir(a.name + "?t=" + Date.now());
+    respuestas[fecha] = { sha: r.sha, texto: new TextDecoder().decode(await cripto.abrir(deBase64(r.content))) };
+  }));
+}
+async function enviarRespuesta(fecha, texto) {
+  const nombre = archivoRespuesta(fecha);
+  let sha;
+  try { sha = (await pedir(nombre + "?t=" + Date.now())).sha; } catch (e) { if (e.status !== 404) throw e; }
+  const r = await guardarArchivo(nombre, new TextEncoder().encode(texto), sha, "Actualizar");
+  respuestas[fecha] = { sha: r.content.sha, texto };
+}
+// Trae lo último directo de GitHub, sin esperar a que se publique la página
+async function actualizar() {
+  if (!listo || window.alTocarEsfera) return;
+  try {
+    const r = await pedir("cartas.bin?t=" + Date.now());
+    if (window.alTocarEsfera) return;
+    await abrirDatos(deBase64(r.content));
+    await traerRespuestas();
+    pintarTodo();
+  } catch { /* se queda con lo que ya cargó */ }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizar(); });
+
 async function cargar() {
   const avisar = t => { datos.SUBTITULO = t; pintarTodo(); };
   const enLink = location.hash.slice(1);
@@ -360,6 +502,7 @@ async function cargar() {
     await cripto.usar(clave);
     await abrirDatos(bytes);
     localStorage.setItem("arbolito-clave", clave);
+    actualizar();
   } catch { if (!listo) avisar("El link está incompleto. Pide que te lo manden otra vez."); }
 }
 addEventListener("hashchange", () => location.reload());
@@ -549,8 +692,8 @@ async function ponerFoto(img, nombre) {
   try {
     if (!fotosNuevas[nombre]) {
       const r = await fetch(nombre);
-      if (!r.ok) return;
-      fotosNuevas[nombre] = URL.createObjectURL(new Blob([await cripto.abrir(await r.arrayBuffer())], { type: "image/jpeg" }));
+      const bytes = r.ok ? await r.arrayBuffer() : deBase64((await pedir(nombre)).content);
+      fotosNuevas[nombre] = URL.createObjectURL(new Blob([await cripto.abrir(bytes)], { type: "image/jpeg" }));
     }
     if (img.dataset.nombre === nombre) { img.src = fotosNuevas[nombre]; img.hidden = false; }
   } catch { /* sin foto, la carta se lee igual */ }
@@ -562,7 +705,7 @@ const esferas = LUGARES.map((_, i) => {
   const b = document.createElement("button");
   b.style.left = LUGARES[i][0] / 6 + "%"; b.style.top = LUGARES[i][1] / 7.6 + "%";
   b.style.animationDelay = -i * 1.3 + "s";
-  b.onclick = () => window.alTocarEsfera ? window.alTocarEsfera(i) : abrirCarta(datos.MENSAJES[i]);
+  b.onclick = () => window.alTocarEsfera ? window.alTocarEsfera(i) : abrirSobre(datos.MENSAJES[i]);
   $("escena").append(b);
   return b;
 });
@@ -574,7 +717,7 @@ function pintarTodo() {
   $("cartaBoton").textContent = datos.BOTON;
   esferas.forEach((b, i) => {
     const m = datos.MENSAJES[i], fecha = comoFecha(m.fecha), mes = mesDe(fecha);
-    b.className = "esfera " + (m.color || colorDe(i)) + (cerrada(m) ? " cerrada" : "");
+    b.className = "esfera " + (m.color || colorDe(i)) + (cerrada(m) ? " cerrada" : respuestas[m.fecha] ? " respondida" : "");
     b.setAttribute("aria-label", `Abrir mensaje del ${fecha.getDate()} de ${mes}`);
     b.innerHTML = `<b>${fecha.getDate()}</b><small>${mes.slice(0, 3)}</small>`;
   });
@@ -583,6 +726,21 @@ pintarTodo();
 // si la página está abierta a medianoche, la esfera se destapa sola
 setInterval(() => esferas.forEach((b, i) => b.classList.toggle("cerrada", cerrada(datos.MENSAJES[i]))), 1000);
 
+function abrirSobre(m) {
+  if (!listo) return;
+  if (cerrada(m)) return abrirCarta(m);
+  const s = $("sobre"), f = comoFecha(m.fecha);
+  s.classList.remove("abierto");
+  $("sobrePara").textContent = `Para ti, ${f.getDate()} de ${mesDe(f)}`;
+  $("abrirSobre").onclick = () => {
+    if (s.classList.contains("abierto")) return;
+    s.classList.add("abierto");
+    setTimeout(() => { if (s.open) { s.close(); abrirCarta(m); } }, 1250);
+  };
+  s.onclick = e => { if (e.target === s) s.close(); };
+  s.showModal();
+}
+let cartaAbierta = "";
 function abrirCarta(m) {
   if (!listo) return;
   const falta = cerrada(m);
@@ -592,19 +750,40 @@ function abrirCarta(m) {
   $("cartaFirma").textContent = falta ? "" : datos.FIRMA;
   ponerFoto($("cartaFoto"), falta ? "" : m.foto);
   $("responder").hidden = falta;
-  const guardada = "arbolito-respuesta-" + m.fecha, caja = $("respuesta");
-  caja.value = localStorage.getItem(guardada) || "";
-  caja.oninput = () => localStorage.setItem(guardada, caja.value);
-  $("enviar").onclick = () => {
-    if (!caja.value.trim()) return caja.focus();
-    const f = comoFecha(m.fecha);
-    const texto = `💌 Respuesta a tu cartita del ${f.getDate()} de ${mesDe(f)}:\n\n${caja.value.trim()}`;
-    window.open(`https://wa.me/${datos.WHATSAPP.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`, "_blank");
+  const borrador = "arbolito-respuesta-" + m.fecha, caja = $("respuesta"), enviar = $("enviar"), estado = $("estado");
+  const rotular = () => {
+    const ya = respuestas[m.fecha];
+    $("respuestaTitulo").textContent = ya ? "Respuesta a esta cartita 💌" : "Respóndeme aquí";
+    enviar.textContent = ya ? "Cambiar respuesta" : "Enviar respuesta";
   };
+  rotular();
+  estado.textContent = "";
+  enviar.disabled = false;
+  caja.value = localStorage.getItem(borrador) ?? respuestas[m.fecha]?.texto ?? "";
+  caja.oninput = () => { localStorage.setItem(borrador, caja.value); estado.textContent = ""; };
+  enviar.onclick = async () => {
+    const texto = caja.value.trim();
+    if (!texto) return caja.focus();
+    enviar.disabled = true;
+    estado.textContent = "Enviando…";
+    let aviso;
+    try {
+      await enviarRespuesta(m.fecha, texto);
+      localStorage.removeItem(borrador);
+      pintarTodo();
+      aviso = "¡Enviada! Tu respuesta ya quedó guardada en esta cartita ❤️";
+    } catch (e) { aviso = e.message + " Lo que escribiste no se borró."; }
+    if (cartaAbierta !== m.fecha) return;    // ya abrió otra cartita
+    rotular();
+    estado.textContent = aviso;
+    enviar.disabled = false;
+  };
+  cartaAbierta = m.fecha;
   $("carta").showModal();
   $("carta").scrollTop = 0;
 }
-cargar();$("carta").onclick = e => {                  // tocar fuera de la carta la cierra
+cargar();
+$("carta").onclick = e => {                  // tocar fuera de la carta la cierra
   if (e.target !== $("carta")) return;
   const r = $("carta").getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $("carta").close();
